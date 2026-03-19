@@ -7,17 +7,30 @@
     },
     "Parameters": {
         "DotNetVersion": "8.0.204",
-        "TargetFramework": "net8.0"
+        "TargetFramework": "net8.0",
+        "ServerPort": 9876
     },
     "Actions": [
         {
-            "Type": "AspNetBenchExecutor",
+            "Type": "AspNetServerExecutor",
             "Parameters": {
+                "Role": "Server",
                 "Scenario": "ExecuteJsonSerializationBenchmark",
                 "PackageName": "aspnetbenchmarks",
-                "BombardierPackageName": "bombardier",
                 "DotNetSdkPackageName": "dotnetsdk",
-                "TargetFramework": "$.Parameters.TargetFramework"
+                "TargetFramework": "$.Parameters.TargetFramework",
+                "ServerPort": "$.Parameters.ServerPort"
+            }
+        },
+        {
+            "Type": "BombardierExecutor",
+            "Parameters": {
+                "Role": "Client",
+                "Scenario": "ExecuteJsonSerializationBenchmark",
+                "PackageName": "bombardier",
+                "CommandArguments": "--duration 15s --connections 256 --timeout 10s --fasthttp --insecure -l http://{ServerIp}:9876/json --print r --format json",
+                "WarmUp": false,
+                "Timeout": "00:05:00"
             }
         }
     ],
@@ -62,6 +75,12 @@
                 "BlobName": "bombardier.1.2.5.zip",
                 "PackageName": "bombardier",
                 "Extract": true
+            }
+        },
+        {
+            "Type": "ApiServer",
+            "Parameters": {
+                "Scenario": "StartAPIServer"
             }
         }
     ]

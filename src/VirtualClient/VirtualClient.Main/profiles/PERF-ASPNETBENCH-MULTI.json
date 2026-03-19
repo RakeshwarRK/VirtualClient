@@ -14,40 +14,38 @@
     },
     "Actions": [
         {
-            "Type": "AspNetBenchServerExecutor",
+            "Type": "AspNetServerExecutor",
             "Parameters": {
                 "Role": "Server",
                 "Scenario": "ExecuteJsonSerializationBenchmark",
                 "PackageName": "aspnetbenchmarks",
-                "BombardierPackageName": "bombardier",
                 "DotNetSdkPackageName": "dotnetsdk",
                 "TargetFramework": "$.Parameters.TargetFramework",
+                "ServerPort": "9876",
                 "AspNetCoreThreadCount": "$.Parameters.AspNetCoreThreadCount",
                 "DotNetSystemNetSocketsThreadCount": "$.Parameters.DotNetSystemNetSocketsThreadCount"
             }
         },
         {
-            "Type": "AspNetBenchClientExecutor",
+            "Type": "WrkExecutor",
             "Parameters": {
                 "Role": "Client",
                 "Scenario": "ExecuteJsonSerializationBenchmarkWarmUp",
-                "PackageName": "aspnetbenchmarks",
-                "BombardierPackageName": "bombardier",
-                "DotNetSdkPackageName": "dotnetsdk",
-                "TargetFramework": "$.Parameters.TargetFramework",
-                "WrkCommandLine": "-t 256 -c 256 -d 45s --timeout 10s http://{ipAddress}:{port}/json --header \"Accept: application/json,text/html;q=0.9,application/xhtml+xml;q = 0.9,application/xml;q=0.8,*/*;q=0.7\""
+                "PackageName": "wrk",
+                "CommandArguments": "-t 256 -c 256 -d 45s --timeout 10s http://{ServerIp}:9876/json --header \"Accept: application/json,text/html;q=0.9,application/xhtml+xml;q=0.9,application/xml;q=0.8,*/*;q=0.7\"",
+                "WarmUp": true,
+                "Timeout": "00:05:00"
             }
         },
         {
-            "Type": "AspNetBenchClientExecutor",
+            "Type": "WrkExecutor",
             "Parameters": {
                 "Role": "Client",
                 "Scenario": "ExecuteJsonSerializationBenchmark",
-                "PackageName": "aspnetbenchmarks",
-                "BombardierPackageName": "bombardier",
-                "DotNetSdkPackageName": "dotnetsdk",
-                "TargetFramework": "$.Parameters.TargetFramework",
-                "WrkCommandLine": "-t 256 -c 256 -d 15s --timeout 10s http://{ipAddress}:{port}/json --header \"Accept: application/json,text/html;q=0.9,application/xhtml+xml;q = 0.9,application/xml;q=0.8,*/*;q=0.7\""
+                "PackageName": "wrk",
+                "CommandArguments": "-t 256 -c 256 -d 15s --timeout 10s http://{ServerIp}:9876/json --header \"Accept: application/json,text/html;q=0.9,application/xhtml+xml;q=0.9,application/xml;q=0.8,*/*;q=0.7\"",
+                "WarmUp": false,
+                "Timeout": "00:05:00"
             }
         }
 
@@ -82,6 +80,17 @@
             "Parameters": {
                 "Scenario": "InstallLinuxPackages",
                 "Packages-Apt": "build-essential,unzip",
+                "Role": "Client"
+            }
+        },
+        {
+            "Type": "DependencyPackageInstallation",
+            "Parameters": {
+                "Scenario": "InstallWrkConfiguration",
+                "BlobContainer": "packages",
+                "BlobName": "wrkconfiguration.1.0.0.zip",
+                "PackageName": "wrkconfiguration",
+                "Extract": true,
                 "Role": "Client"
             }
         },
